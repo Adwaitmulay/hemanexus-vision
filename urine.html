@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}UrineVision{% endblock %}{% block body %}
+<main class="container my-4" style="max-width:900px"><h3>UrineVision</h3>
+<p class="text-muted">Detects urine sediment particles in a microscope field: RBC, WBC / pus cells, epithelial cells, casts, crystals and yeast / fungus.</p>
+{% set model = 'urine' %}{% include "detect_ui.html" %}</main>{% endblock %}

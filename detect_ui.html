@@ -1,0 +1,29 @@
+<div class="card shadow-sm"><div class="card-body">
+{% if not ready %}<div class="alert alert-warning">This model is not installed yet and will be available soon.</div>{% endif %}
+<input type="file" id="img" accept="image/*" class="form-control mb-3">
+<label class="form-label small mb-0">Confidence threshold: <b id="cv">0.25</b></label>
+<input type="range" class="form-range mb-3" id="conf" min="0.05" max="0.90" step="0.05" value="0.25">
+<button id="go" class="btn btn-primary">Detect</button>
+<div id="result" class="mt-4"></div></div></div>
+<script>
+const MODEL = "{{ model }}";
+const img=document.getElementById('img'), res=document.getElementById('result'), conf=document.getElementById('conf');
+conf.oninput=()=>document.getElementById('cv').textContent=(+conf.value).toFixed(2);
+function el(tag, text, cls){const e=document.createElement(tag); if(text!==undefined) e.textContent=text; if(cls) e.className=cls; return e;}
+document.getElementById('go').onclick=async()=>{
+  res.replaceChildren();
+  if(!img.files[0]){ res.appendChild(el('div','Choose an image first.','alert alert-warning')); return; }
+  res.appendChild(el('div','Detecting... (the first request after idle can take up to a minute)','text-muted'));
+  const fd=new FormData(); fd.append('image', img.files[0]); fd.append('conf', conf.value);
+  try{
+    const r=await fetch('/detect/'+MODEL,{method:'POST',body:fd}); const d=await r.json(); res.replaceChildren();
+    if(!d.success){ res.appendChild(el('div',d.error,'alert alert-danger')); return; }
+    const im=document.createElement('img'); im.src='data:image/jpeg;base64,'+d.image; res.appendChild(im);
+    res.appendChild(el('h6','Detected objects: '+d.total,'mt-3'));
+    const t=el('table','', 'table table-sm align-middle'); const hd=el('tr'); ['Class','Count','Avg confidence'].forEach(x=>hd.appendChild(el('th',x))); t.appendChild(hd);
+    d.summary.forEach(s=>{const tr=el('tr'); const c0=el('td'); const chip=el('span','', 'chip'); chip.style.background=s.color; c0.appendChild(chip); c0.appendChild(document.createTextNode(s.class));
+      tr.appendChild(c0); tr.appendChild(el('td',s.count)); tr.appendChild(el('td',s.avg_conf===null?'-':(s.avg_conf*100).toFixed(1)+'%')); t.appendChild(tr);});
+    res.appendChild(t);
+  }catch(e){ res.replaceChildren(el('div','Request failed. Try again.','alert alert-danger')); }
+};
+</script>

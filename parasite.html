@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}ParasiteVision{% endblock %}{% block body %}
+<main class="container my-4" style="max-width:900px"><h3>ParasiteVision</h3>
+<p class="text-muted">Detects parasites and related objects in whole stool microscopy fields: helminth eggs and larvae, protozoa, Blastocystis, and confounders such as yeast, plant fibre and debris.</p>
+{% set model = 'parasite' %}{% include "detect_ui.html" %}</main>{% endblock %}
