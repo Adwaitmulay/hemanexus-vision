@@ -1,5 +1,5 @@
 """ONNX YOLOv8 detector (numpy + onnxruntime only, no torch). Letterbox -> run -> decode -> class-aware NMS."""
-import base64, io, json, os
+import base64, glob, io, json, os, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -67,14 +67,30 @@ class Detector:
         self.classes = json.load(open(cj)) if os.path.exists(cj) else default_classes
         self.sess = None
 
-    def available(self): return os.path.exists(self.path)
+    def _parts(self): return sorted(glob.glob(self.path + ".part*"))
+
+    def available(self): return os.path.exists(self.path) or bool(self._parts())
+
+    def _model_file(self):
+        """Return a usable .onnx path; rebuild it from <name>_best.onnx.partN files if needed."""
+        if os.path.exists(self.path): return self.path
+        parts = self._parts()
+        if not parts: raise ModelMissing(f"The {self.name} model is not installed yet.")
+        out = os.path.join(tempfile.gettempdir(), os.path.basename(self.path))
+        if not os.path.exists(out) or os.path.getsize(out) != sum(os.path.getsize(p) for p in parts):
+            tmp = out + ".tmp"
+            with open(tmp, "wb") as w:
+                for p in parts:
+                    with open(p, "rb") as r: w.write(r.read())
+            os.replace(tmp, out)
+        return out
 
     def _session(self):
         if self.sess is None:
-            if not self.available(): raise ModelMissing(f"The {self.name} model is not installed yet.")
+            path = self._model_file()
             import onnxruntime as ort
             so = ort.SessionOptions(); so.intra_op_num_threads = 2
-            self.sess = ort.InferenceSession(self.path, so, providers=["CPUExecutionProvider"])
+            self.sess = ort.InferenceSession(path, so, providers=["CPUExecutionProvider"])
         return self.sess
 
     def detect(self, img, conf=0.25):
