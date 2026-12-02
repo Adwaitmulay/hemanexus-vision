@@ -12,7 +12,7 @@ Image.MAX_IMAGE_PIXELS = 60_000_000
 DETECTORS = {
     "urine": Detector("urine", ["RBC", "WBC / Pus Cells", "Epithelial Cells", "Casts", "Crystals", "Yeast / Fungus"]),
     "parasite": Detector("parasite", ["Helminth Egg", "Helminth Larva", "Protozoan Cyst/Trophozoite", "Blastocystis hominis",
-                                      "RBC", "WBC / Pus Cell", "Yeast", "Plant Cell / Fibre", "Debris / Impurities"]),
+                                      "RBC", "WBC / Pus Cell", "Yeast", "Plant Cell / Fibre", "Debris / Impurities"], imgsz=800),
 }
 ALLOWED = {"png", "jpg", "jpeg", "jfif", "bmp", "tif", "tiff", "webp"}
 
