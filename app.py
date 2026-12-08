@@ -11,8 +11,9 @@ Image.MAX_IMAGE_PIXELS = 60_000_000
 
 DETECTORS = {
     "urine": Detector("urine", ["RBC", "WBC / Pus Cells", "Epithelial Cells", "Casts", "Crystals", "Yeast / Fungus"]),
-    "parasite": Detector("parasite", ["Helminth Egg", "Helminth Larva", "Protozoan Cyst/Trophozoite", "Blastocystis hominis",
-                                      "RBC", "WBC / Pus Cell", "Yeast", "Plant Cell / Fibre", "Debris / Impurities"], imgsz=800),
+    "parasite": Detector("parasite", ["Helminth Egg", "Helminth Larva", "Protozoan Cyst", "Protozoan Trophozoite", "Blastocystis hominis",
+                                      "RBC", "WBC / Pus Cell", "Yeast", "Plant Cell / Fibre", "Debris / Impurities"],
+                         imgsz=1024, per_class_conf={0: 0.4, 2: 0.4, 4: 0.3}),
 }
 ALLOWED = {"png", "jpg", "jpeg", "jfif", "bmp", "tif", "tiff", "webp"}
 
